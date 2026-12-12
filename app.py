@@ -14,261 +14,275 @@ import tensorflow as tf
 from tensorflow.keras.models import Model
 
 st.set_page_config(
-    page_title="NeuroVocal-AI | Clinical Bio-Acoustic Lab",
+    page_title="NeuroVocal-AI // Acoustic Oscilloscope",
     page_icon="NV",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 # =========================================================
-# Swiss Clinical Lab & Oscilloscope Aesthetic (No Image Icons)
+# Hardware Bio-Acoustic Oscilloscope Aesthetic (No Image Icons)
 # =========================================================
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
 
     :root {
-        --lab-bg: #f4efe6;
-        --lab-surface: #fffdf9;
-        --lab-surface-alt: #ebe3d5;
-        --lab-ink: #141414;
-        --lab-muted: #57534e;
-        --lab-crimson: #e11d48;
-        --lab-cobalt: #1d4ed8;
-        --lab-emerald: #059669;
-        --lab-amber: #d97706;
+        --os-bg: #09090b;
+        --os-panel: #111114;
+        --os-panel-2: #18181b;
+        --os-line: #27272a;
+        --os-amber: #ffb000;
+        --os-mint: #22c55e;
+        --os-red: #ef4444;
+        --os-text: #fafafa;
+        --os-muted: #a1a1aa;
     }
 
     html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-        color: var(--lab-ink);
+        font-family: 'Outfit', system-ui, sans-serif;
+        color: var(--os-text);
     }
 
     .stApp {
-        background-color: var(--lab-bg);
+        background-color: var(--os-bg);
         background-image:
-            linear-gradient(to right, rgba(20, 20, 20, 0.05) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(20, 20, 20, 0.05) 1px, transparent 1px);
-        background-size: 28px 28px;
-        color: var(--lab-ink);
+            linear-gradient(to right, rgba(255, 176, 0, 0.03) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 176, 0, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        color: var(--os-text);
     }
 
     section[data-testid="stSidebar"] {
-        background-color: var(--lab-surface);
-        border-right: 2px solid var(--lab-ink);
+        background-color: #0c0c0e;
+        border-right: 1px solid var(--os-line);
     }
 
-    section[data-testid="stSidebar"] * {
-        color: var(--lab-ink);
-    }
-
-    .nv-sidebar-brand {
-        background: var(--lab-ink);
-        color: #fffdf9 !important;
+    /* Animated CSS Equalizer Emblem (Zero Image Icons) */
+    .nv-eq-box {
+        border: 1px solid var(--os-line);
+        background: var(--os-panel);
         padding: 1rem 1.1rem;
-        border-radius: 12px;
-        border: 2px solid var(--lab-ink);
-        box-shadow: 4px 4px 0 var(--lab-crimson);
-        margin-bottom: 1.25rem;
+        border-radius: 4px;
+        margin-bottom: 1.2rem;
     }
 
-    .nv-sidebar-brand .nv-sb-code {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.7rem;
-        letter-spacing: 0.12em;
-        color: #fda4af !important;
+    .nv-eq-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 22px;
+        margin-bottom: 0.65rem;
+    }
+
+    .nv-eq-bars span {
         display: block;
-        margin-bottom: 0.25rem;
+        width: 4px;
+        background: var(--os-amber);
+        border-radius: 1px;
+        animation: eqPulse 1.2s ease-in-out infinite;
     }
 
-    .nv-sidebar-brand .nv-sb-title {
-        font-family: 'Syne', sans-serif;
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: #fffdf9 !important;
-        letter-spacing: -0.02em;
+    .nv-eq-bars span:nth-child(2) { animation-delay: 0.15s; height: 65%; }
+    .nv-eq-bars span:nth-child(3) { animation-delay: 0.30s; height: 100%; }
+    .nv-eq-bars span:nth-child(4) { animation-delay: 0.45s; height: 45%; }
+    .nv-eq-bars span:nth-child(5) { animation-delay: 0.60s; height: 85%; }
+    .nv-eq-bars span:nth-child(6) { animation-delay: 0.25s; height: 55%; }
+    .nv-eq-bars span:nth-child(7) { animation-delay: 0.50s; height: 90%; }
+    .nv-eq-bars span:nth-child(8) { animation-delay: 0.10s; height: 40%; }
+
+    @keyframes eqPulse {
+        0%, 100% { transform: scaleY(0.35); opacity: 0.65; }
+        50% { transform: scaleY(1); opacity: 1; }
     }
 
-    .nv-topbar {
+    .nv-sb-title {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--os-text);
+    }
+
+    .nv-sb-sub {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.68rem;
+        color: var(--os-amber);
+        letter-spacing: 0.12em;
+    }
+
+    /* Hardware Header Strip */
+    .nv-rack-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 0.75rem;
-        padding: 0.75rem 1.2rem;
-        background: var(--lab-surface);
-        border: 2px solid var(--lab-ink);
-        border-radius: 14px;
-        box-shadow: 4px 4px 0 var(--lab-ink);
+        padding: 0.65rem 1rem;
+        background: var(--os-panel);
+        border: 1px solid var(--os-line);
+        border-left: 3px solid var(--os-amber);
+        border-radius: 4px;
+        margin-bottom: 1.2rem;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.74rem;
+        letter-spacing: 0.08em;
+    }
+
+    .nv-status-chip {
+        color: var(--os-mint);
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        background: rgba(34, 197, 94, 0.08);
+        padding: 0.2rem 0.6rem;
+        border-radius: 2px;
+    }
+
+    /* Crosshair Console Hero */
+    .nv-console-hero {
+        position: relative;
+        background: var(--os-panel);
+        border: 1px solid var(--os-line);
+        border-radius: 4px;
+        padding: 1.8rem 2rem;
         margin-bottom: 1.4rem;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.76rem;
-        font-weight: 700;
     }
 
-    .nv-pill-live {
-        background: #dcfce7;
-        color: #14532d;
-        border: 1.5px solid var(--lab-ink);
-        padding: 0.28rem 0.75rem;
-        border-radius: 999px;
+    .nv-console-hero::before,
+    .nv-console-hero::after {
+        content: "+";
+        position: absolute;
+        font-family: 'IBM Plex Mono', monospace;
+        color: var(--os-amber);
+        font-size: 0.85rem;
+        line-height: 1;
     }
 
-    .nv-hero {
-        background: var(--lab-surface);
-        border: 2px solid var(--lab-ink);
-        border-radius: 18px;
-        padding: 2rem 2.2rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 6px 6px 0 var(--lab-ink);
-    }
+    .nv-console-hero::before { top: 8px; left: 10px; }
+    .nv-console-hero::after { bottom: 8px; right: 10px; }
 
     .nv-kicker {
-        display: inline-block;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.74rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        background: var(--lab-surface-alt);
-        color: var(--lab-ink);
-        border: 1.5px solid var(--lab-ink);
-        padding: 0.3rem 0.75rem;
-        border-radius: 999px;
-        margin-bottom: 0.85rem;
-    }
-
-    .nv-hero h1 {
-        font-family: 'Syne', sans-serif;
-        font-size: clamp(1.9rem, 3.6vw, 2.85rem);
-        font-weight: 800;
-        line-height: 1.06;
-        letter-spacing: -0.03em;
-        color: var(--lab-ink);
-        margin: 0 0 0.7rem 0;
-    }
-
-    .nv-hero-mark {
-        background: var(--lab-crimson);
-        color: #ffffff;
-        padding: 0.05rem 0.55rem 0.15rem;
-        border: 2px solid var(--lab-ink);
-        border-radius: 10px;
-        display: inline-block;
-    }
-
-    .nv-hero p {
-        color: var(--lab-muted);
-        font-size: 1.02rem;
-        line-height: 1.6;
-        margin: 0;
-        max-width: 760px;
-    }
-
-    .nv-card {
-        background: var(--lab-surface);
-        border: 2px solid var(--lab-ink);
-        border-radius: 16px;
-        padding: 1.4rem 1.6rem;
-        margin-bottom: 1rem;
-        box-shadow: 5px 5px 0 var(--lab-ink);
-    }
-
-    .nv-stat-label {
-        font-family: 'JetBrains Mono', monospace;
+        font-family: 'IBM Plex Mono', monospace;
         font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--lab-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.09em;
+        color: var(--os-amber);
+        letter-spacing: 0.14em;
+        margin-bottom: 0.55rem;
     }
 
-    .nv-stat-value {
-        font-family: 'Syne', sans-serif;
-        font-size: 1.85rem;
-        font-weight: 800;
-        color: var(--lab-ink);
+    .nv-console-hero h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: clamp(1.9rem, 3.5vw, 2.7rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--os-text);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .nv-console-hero p {
+        color: var(--os-muted);
+        font-size: 0.98rem;
+        margin: 0;
+        max-width: 740px;
+    }
+
+    .nv-module {
+        background: var(--os-panel);
+        border: 1px solid var(--os-line);
+        border-radius: 4px;
+        padding: 1.25rem 1.4rem;
+        margin-bottom: 1rem;
+    }
+
+    .nv-label {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.7rem;
+        color: var(--os-muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .nv-val {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--os-text);
         margin-top: 0.25rem;
     }
 
-    .nv-badge-low,
-    .nv-badge-mod,
-    .nv-badge-high {
+    .nv-tag-low,
+    .nv-tag-mod,
+    .nv-tag-high {
         display: inline-block;
-        padding: 0.38rem 0.9rem;
-        border-radius: 999px;
-        border: 2px solid var(--lab-ink);
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.78rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: 2px;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.76rem;
         font-weight: 700;
-        box-shadow: 2px 2px 0 var(--lab-ink);
+        letter-spacing: 0.06em;
     }
 
-    .nv-badge-low {
-        background: #a7f3d0;
-        color: #064e3b;
+    .nv-tag-low {
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid var(--os-mint);
+        color: var(--os-mint);
     }
 
-    .nv-badge-mod {
-        background: #fde68a;
-        color: #78350f;
+    .nv-tag-mod {
+        background: rgba(255, 176, 0, 0.12);
+        border: 1px solid var(--os-amber);
+        color: var(--os-amber);
     }
 
-    .nv-badge-high {
-        background: #fecdd3;
-        color: #881337;
+    .nv-tag-high {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid var(--os-red);
+        color: #fca5a5;
     }
 
     .stButton > button {
-        border: 2px solid var(--lab-ink) !important;
-        border-radius: 10px !important;
-        background: var(--lab-crimson) !important;
-        color: #ffffff !important;
-        font-family: 'JetBrains Mono', monospace !important;
-        font-weight: 700 !important;
-        font-size: 0.82rem !important;
-        box-shadow: 3px 3px 0 var(--lab-ink) !important;
-        transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+        border: 1px solid var(--os-amber) !important;
+        border-radius: 3px !important;
+        background: rgba(255, 176, 0, 0.12) !important;
+        color: var(--os-amber) !important;
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-weight: 600 !important;
+        font-size: 0.78rem !important;
+        letter-spacing: 0.06em !important;
+        transition: background-color 0.15s ease !important;
     }
 
     .stButton > button:hover {
-        transform: translate(-1px, -1px) !important;
-        box-shadow: 4px 4px 0 var(--lab-ink) !important;
-    }
-
-    .stButton > button:active {
-        transform: translate(1px, 1px) !important;
-        box-shadow: 1px 1px 0 var(--lab-ink) !important;
+        background: var(--os-amber) !important;
+        color: #09090b !important;
     }
 
     .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        margin-bottom: 0.75rem;
+        gap: 6px;
+        border-bottom: 1px solid var(--os-line);
+        padding-bottom: 6px;
     }
 
     .stTabs [data-baseweb="tab"] {
-        background-color: var(--lab-surface);
-        border: 2px solid var(--lab-ink);
-        border-radius: 10px;
-        color: var(--lab-ink);
-        padding: 8px 16px;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.8rem;
-        font-weight: 700;
+        background: var(--os-panel);
+        border: 1px solid var(--os-line);
+        border-radius: 3px;
+        color: var(--os-muted);
+        padding: 7px 14px;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.76rem;
     }
 
     .stTabs [data-baseweb="tab-list"] button[aria-selected="true"] {
-        background-color: var(--lab-ink);
-        color: #fffdf9;
-        box-shadow: 3px 3px 0 var(--lab-crimson);
+        border-color: var(--os-amber);
+        color: var(--os-amber);
+        background: rgba(255, 176, 0, 0.08);
     }
 
     div[data-testid="stMetric"] {
-        background: var(--lab-surface);
-        border: 2px solid var(--lab-ink);
-        border-radius: 12px;
+        background: var(--os-panel);
+        border: 1px solid var(--os-line);
+        border-radius: 4px;
         padding: 0.85rem 1rem;
-        box-shadow: 3px 3px 0 var(--lab-ink);
     }
     </style>
     """,
@@ -406,17 +420,16 @@ def extract_features(audio_source):
 
 
 def plot_waveform_and_features(y, sr):
-    plt.style.use("default")
-    fig, axes = plt.subplots(3, 1, figsize=(11, 7.5), facecolor="#fffdf9")
+    plt.style.use("dark_background")
+    fig, axes = plt.subplots(3, 1, figsize=(11, 7.5), facecolor="#09090b")
     for ax in axes:
-        ax.set_facecolor("#f4efe6")
+        ax.set_facecolor("#111114")
         for spine in ax.spines.values():
-            spine.set_color("#141414")
-            spine.set_linewidth(1.4)
+            spine.set_color("#27272a")
 
-    librosa.display.waveshow(y, sr=sr, color="#1d4ed8", ax=axes[0])
-    axes[0].set_title("Acoustic Waveform (Time Domain)", color="#141414", fontsize=11, fontweight="bold")
-    axes[0].grid(True, alpha=0.25, color="#57534e")
+    librosa.display.waveshow(y, sr=sr, color="#ffb000", ax=axes[0])
+    axes[0].set_title("CH-01 // TIME-DOMAIN WAVEFORM", color="#fafafa", fontsize=10, fontweight="bold", family="monospace")
+    axes[0].grid(True, alpha=0.18, color="#52525b")
 
     mel_spec = librosa.feature.melspectrogram(y=y, sr=sr)
     librosa.display.specshow(
@@ -426,11 +439,11 @@ def plot_waveform_and_features(y, sr):
         cmap="inferno",
         ax=axes[1],
     )
-    axes[1].set_title("Mel-Frequency Spectrogram (dB)", color="#141414", fontsize=11, fontweight="bold")
+    axes[1].set_title("CH-02 // MEL-FREQUENCY SPECTROGRAM (dB)", color="#fafafa", fontsize=10, fontweight="bold", family="monospace")
 
     chroma = librosa.feature.chroma_stft(y=y, sr=sr)
-    librosa.display.specshow(chroma, y_axis="chroma", x_axis="time", cmap="viridis", ax=axes[2])
-    axes[2].set_title("Harmonic Chromagram Profile", color="#141414", fontsize=11, fontweight="bold")
+    librosa.display.specshow(chroma, y_axis="chroma", x_axis="time", cmap="cividis", ax=axes[2])
+    axes[2].set_title("CH-03 // HARMONIC CHROMAGRAM", color="#fafafa", fontsize=10, fontweight="bold", family="monospace")
 
     plt.tight_layout()
     return fig
@@ -438,27 +451,27 @@ def plot_waveform_and_features(y, sr):
 
 def create_gauge_chart(probability: float, threshold: float):
     pct = probability * 100.0
-    bar_color = "#e11d48" if probability > max(threshold, 0.75) else ("#d97706" if probability > threshold else "#059669")
+    bar_color = "#ef4444" if probability > max(threshold, 0.75) else ("#ffb000" if probability > threshold else "#22c55e")
 
     fig = go.Figure(
         go.Indicator(
             mode="gauge+number",
             value=pct,
-            number={"suffix": "%", "font": {"size": 34, "color": "#141414", "family": "Syne"}},
-            title={"text": "PD Screening Probability", "font": {"size": 15, "color": "#57534e"}},
+            number={"suffix": "%", "font": {"size": 34, "color": "#fafafa", "family": "IBM Plex Mono"}},
+            title={"text": "PD SCREENING PROBABILITY", "font": {"size": 13, "color": "#a1a1aa", "family": "IBM Plex Mono"}},
             gauge={
-                "axis": {"range": [0, 100], "tickcolor": "#141414"},
+                "axis": {"range": [0, 100], "tickcolor": "#71717a"},
                 "bar": {"color": bar_color},
-                "bgcolor": "#f4efe6",
-                "borderwidth": 2,
-                "bordercolor": "#141414",
+                "bgcolor": "#111114",
+                "borderwidth": 1,
+                "bordercolor": "#27272a",
                 "steps": [
-                    {"range": [0, 35], "color": "#d1fae5"},
-                    {"range": [35, 70], "color": "#fef3c7"},
-                    {"range": [70, 100], "color": "#ffe4e6"},
+                    {"range": [0, 35], "color": "rgba(34, 197, 94, 0.12)"},
+                    {"range": [35, 70], "color": "rgba(255, 176, 0, 0.12)"},
+                    {"range": [70, 100], "color": "rgba(239, 68, 68, 0.12)"},
                 ],
                 "threshold": {
-                    "line": {"color": "#1d4ed8", "width": 3},
+                    "line": {"color": "#fafafa", "width": 2},
                     "thickness": 0.85,
                     "value": threshold * 100.0,
                 },
@@ -466,23 +479,23 @@ def create_gauge_chart(probability: float, threshold: float):
         )
     )
     fig.update_layout(
-        height=290,
+        height=285,
         margin=dict(l=28, r=28, t=45, b=10),
-        paper_bgcolor="#fffdf9",
-        plot_bgcolor="#fffdf9",
-        font=dict(color="#141414"),
+        paper_bgcolor="#111114",
+        plot_bgcolor="#111114",
+        font=dict(color="#fafafa"),
     )
     return fig
 
 
 def create_biomarker_chart(feature_map: dict):
     labels = [
-        "F0 Mean (Hz)",
-        "Jitter (Rel x100)",
-        "Shimmer (Rel x100)",
+        "F0 MEAN (Hz)",
+        "JITTER (REL x100)",
+        "SHIMMER (REL x100)",
         "HNR (RMS x100)",
-        "Instability (x1000)",
-        "Freq Variation",
+        "INSTABILITY (x1000)",
+        "FREQ VARIATION",
     ]
     raw_vals = [
         feature_map["f0_mean"],
@@ -498,21 +511,19 @@ def create_biomarker_chart(feature_map: dict):
             y=labels,
             x=raw_vals,
             orientation="h",
-            marker=dict(
-                color=["#1d4ed8", "#d97706", "#e11d48", "#059669", "#7c3aed", "#0284c7"],
-                line=dict(color="#141414", width=1.5),
-            ),
+            marker=dict(color="#ffb000"),
             text=[f"{v:.3f}" for v in raw_vals],
             textposition="auto",
         )
     )
     fig.update_layout(
-        title="Extracted Vocal Biomarker Magnitude",
-        xaxis_title="Scaled Metric Value",
-        paper_bgcolor="#fffdf9",
-        plot_bgcolor="#f4efe6",
-        font=dict(color="#141414"),
-        height=380,
+        title="EXTRACTED VOCAL BIOMARKER MAGNITUDE",
+        xaxis_title="SCALED VALUE",
+        template="plotly_dark",
+        paper_bgcolor="#111114",
+        plot_bgcolor="#09090b",
+        font=dict(color="#fafafa", family="IBM Plex Mono"),
+        height=370,
         margin=dict(l=20, r=20, t=50, b=30),
     )
     return fig
@@ -528,15 +539,19 @@ def main():
     with st.sidebar:
         st.markdown(
             """
-            <div class="nv-sidebar-brand">
-                <span class="nv-sb-code">LAB CONSOLE // 01</span>
-                <span class="nv-sb-title">NEUROVOCAL.AI</span>
+            <div class="nv-eq-box">
+                <div class="nv-eq-bars">
+                    <span style="height:40%"></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="nv-sb-title">NEUROVOCAL.AI</div>
+                <div class="nv-sb-sub">OSCILLOSCOPE // UNIT 01</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        st.markdown("### Telemetry Controls")
+        st.markdown("#### TELEMETRY CONTROLS")
         confidence_threshold = st.slider(
             "Detection Threshold",
             0.10,
@@ -548,9 +563,9 @@ def main():
         show_technical = st.checkbox("Show 36-Biomarker Table", True)
 
         st.markdown("---")
-        st.markdown("### Quick Sample Audio")
+        st.markdown("#### SAMPLE AUDIO BANK")
         selected_sample = st.selectbox(
-            "Load a clinical .wav sample",
+            "Load clinical .wav sample",
             options=["None"] + [f.name for f in sample_files],
             help="Test immediately without uploading your own file.",
         )
@@ -562,16 +577,16 @@ def main():
 
     st.markdown(
         """
-        <div class="nv-topbar">
-            <span>NEUROVOCAL.AI // CLINICAL BIO-ACOUSTIC LAB</span>
-            <span class="nv-pill-live">MODEL READY • 36-D BIOMARKERS</span>
+        <div class="nv-rack-header">
+            <span>SYS // BI-LSTM + MULTI-HEAD ATTENTION ENGINE</span>
+            <span class="nv-status-chip">SIGNAL READY • 36-D DSP</span>
         </div>
-        <div class="nv-hero">
-            <div class="nv-kicker">BI-LSTM + MULTI-HEAD ATTENTION // VOCAL DYSPHONIA SCREENING</div>
-            <h1>Voice biomarker lab, <span class="nv-hero-mark">precision built.</span></h1>
+        <div class="nv-console-hero">
+            <div class="nv-kicker">BIO-ACOUSTIC TELEMETRY CONSOLE</div>
+            <h1>Non-Invasive Parkinson's Voice Analyzer</h1>
             <p>
-                Upload a sustained phonation clip, record live in-browser with instant delete-and-retry,
-                or load a clinical sample to inspect 36 acoustic biomarkers and export a screening dossier.
+                Capture sustained vowel phonation directly in-browser, upload a .wav/.mp3 recording,
+                or load a validated clinical sample for real-time vocal biomarker telemetry.
             </p>
         </div>
         """,
@@ -581,13 +596,13 @@ def main():
     input_col1, input_col2 = st.columns([1.15, 1])
     with input_col1:
         uploaded_file = st.file_uploader(
-            "Upload Voice Recording (.wav or .mp3)",
+            "UPLOAD AUDIO (.WAV / .MP3)",
             type=["wav", "mp3"],
             help="Recommended: sustained vowel ('aaah') for 5-10 seconds in a quiet room.",
         )
     with input_col2:
         recorded_audio = st.audio_input(
-            "Or Record Sustained Vowel Live",
+            "LIVE MICROPHONE CAPTURE",
             key=f"mic_recorder_{st.session_state.mic_key}",
         )
         if recorded_audio is not None:
@@ -623,27 +638,27 @@ def main():
 
                 if prediction > max(confidence_threshold, 0.80):
                     risk_label = "HIGH RISK INDICATORS"
-                    badge_cls = "nv-badge-high"
+                    badge_cls = "nv-tag-high"
                 elif prediction > confidence_threshold:
                     risk_label = "MODERATE INDICATORS"
-                    badge_cls = "nv-badge-mod"
+                    badge_cls = "nv-tag-mod"
                 else:
                     risk_label = "LOW RISK / HEALTHY RANGE"
-                    badge_cls = "nv-badge-low"
+                    badge_cls = "nv-tag-low"
 
                 col1, col2 = st.columns([1.05, 1])
                 with col1:
                     st.markdown(
                         f"""
-                        <div class="nv-card">
-                            <div class="nv-stat-label">SCREENING VERDICT // {source_name}</div>
+                        <div class="nv-module">
+                            <div class="nv-label">VERDICT // {source_name}</div>
                             <div style="margin: 0.75rem 0;">
                                 <span class="{badge_cls}">{risk_label}</span>
                             </div>
-                            <div class="nv-stat-label">MODEL CONFIDENCE</div>
-                            <div class="nv-stat-value">{prediction:.2%}</div>
-                            <p style="color:#57534e; font-size:0.9rem; margin-top:0.75rem;">
-                                Threshold: {confidence_threshold:.0%} • Duration: {len(y)/sr:.2f}s • Sample Rate: {sr} Hz
+                            <div class="nv-label">CONFIDENCE SCORE</div>
+                            <div class="nv-val">{prediction:.2%}</div>
+                            <p style="color:#a1a1aa; font-family:'IBM Plex Mono', monospace; font-size:0.78rem; margin-top:0.75rem;">
+                                THRESHOLD: {confidence_threshold:.0%} | DUR: {len(y)/sr:.2f}s | SR: {sr} Hz
                             </p>
                         </div>
                         """,
@@ -658,7 +673,7 @@ def main():
                 with col2:
                     st.plotly_chart(create_gauge_chart(prediction, confidence_threshold), use_container_width=True)
 
-                tabs = st.tabs(["ACOUSTIC DSP", "BIOMARKER PROFILE", "CLINICAL REPORT"])
+                tabs = st.tabs(["CH-01 // ACOUSTIC DSP", "CH-02 // BIOMARKERS", "CH-03 // CLINICAL DOSSIER"])
 
                 with tabs[0]:
                     st.pyplot(plot_waveform_and_features(y, sr))
@@ -684,21 +699,21 @@ def main():
                     }
                     st.json(report_payload)
                     st.download_button(
-                        "DOWNLOAD CLINICAL REPORT (JSON)",
+                        "EXPORT CLINICAL DOSSIER (JSON)",
                         data=json.dumps(report_payload, indent=2),
                         file_name=f"neurovocal_report_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json",
                         mime="application/json",
                     )
     else:
-        st.info("Upload a .wav/.mp3 file, record your voice above, or select a clinical sample in the sidebar to begin.")
+        st.info("Upload a .wav/.mp3 file, record live above, or load a clinical sample from the sidebar.")
         c1, c2, c3 = st.columns(3)
         c1.markdown(
             """
-            <div class="nv-card">
-                <div class="nv-stat-label">01 // CAPTURE</div>
-                <div class="nv-stat-value">Sustained /a/</div>
-                <p style="color:#57534e; font-size:0.9rem; margin-top:0.5rem;">
-                    Hold a steady vowel sound for 5-10 seconds in a quiet room, 6-8 inches from the mic.
+            <div class="nv-module">
+                <div class="nv-label">STAGE 01 // CAPTURE</div>
+                <div class="nv-val" style="font-size:1.25rem;">Sustained /a/</div>
+                <p style="color:#a1a1aa; font-size:0.88rem; margin-top:0.45rem;">
+                    Hold a steady vowel for 5-10s in a quiet room, 6-8 inches from the mic.
                 </p>
             </div>
             """,
@@ -706,11 +721,11 @@ def main():
         )
         c2.markdown(
             """
-            <div class="nv-card">
-                <div class="nv-stat-label">02 // EXTRACT</div>
-                <div class="nv-stat-value">36 Biomarkers</div>
-                <p style="color:#57534e; font-size:0.9rem; margin-top:0.5rem;">
-                    Computes F0 pitch, Jitter, Shimmer, HNR/NHR, MFCCs, and vocal instability ratios.
+            <div class="nv-module">
+                <div class="nv-label">STAGE 02 // EXTRACT</div>
+                <div class="nv-val" style="font-size:1.25rem;">36 Biomarkers</div>
+                <p style="color:#a1a1aa; font-size:0.88rem; margin-top:0.45rem;">
+                    Computes F0 pitch, Jitter, Shimmer, HNR/NHR, MFCCs, and instability ratios.
                 </p>
             </div>
             """,
@@ -718,11 +733,11 @@ def main():
         )
         c3.markdown(
             """
-            <div class="nv-card">
-                <div class="nv-stat-label">03 // INFERENCE</div>
-                <div class="nv-stat-value">Attn Bi-LSTM</div>
-                <p style="color:#57534e; font-size:0.9rem; margin-top:0.5rem;">
-                    Evaluates temporal micro-tremors and generates an exportable screening dossier.
+            <div class="nv-module">
+                <div class="nv-label">STAGE 03 // INFERENCE</div>
+                <div class="nv-val" style="font-size:1.25rem;">Attn Bi-LSTM</div>
+                <p style="color:#a1a1aa; font-size:0.88rem; margin-top:0.45rem;">
+                    Evaluates temporal micro-tremors and outputs an exportable JSON dossier.
                 </p>
             </div>
             """,
@@ -731,9 +746,9 @@ def main():
 
     st.markdown("---")
     st.markdown(
-        "<div style='text-align:center; color:#57534e; font-family:JetBrains Mono, monospace; font-size:0.78rem;'>"
-        "<strong>NEUROVOCAL.AI</strong> // BIO-ACOUSTIC SCREENING STUDIO • "
-        "<a href='https://github.com/akshaanxh' target='_blank' style='color:#e11d48;'>@akshaanxh</a>"
+        "<div style='text-align:center; color:#71717a; font-family:IBM Plex Mono, monospace; font-size:0.74rem;'>"
+        "NEUROVOCAL.AI // HARDWARE BIO-ACOUSTIC ANALYZER • "
+        "<a href='https://github.com/akshaanxh' target='_blank' style='color:#ffb000;'>@akshaanxh</a>"
         "</div>",
         unsafe_allow_html=True,
     )
