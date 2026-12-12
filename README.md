@@ -10,6 +10,7 @@
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit%20Interactive-FF4B4B.svg?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Librosa](https://img.shields.io/badge/Audio-Librosa%20DSP-2B5B84.svg)](https://librosa.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Live App](https://img.shields.io/badge/Live%20App-neurovocal--ai.streamlit.app-00E5FF?style=flat&logo=streamlit&logoColor=white)](https://neurovocal-ai.streamlit.app/)
 
 <p align="center">
   <b>NeuroVocal-AI</b> is an end-to-end medical deep learning platform that leverages phonation micro-perturbations, nonlinear dynamic vocal biomarkers, and an attention-guided Bidirectional LSTM-GRU architecture to achieve rapid, non-invasive early-stage Parkinson’s Disease (PD) screening.
@@ -147,11 +148,15 @@ streamlit run dashboard.py
 
 ---
 
-## 📈 Results & Visualizations
+## 📈 Results, Screenshots & Visualizations
 
-The `visualizations/` directory contains high-resolution empirical evidence and clinical workflow diagrams:
+Live App: **https://neurovocal-ai.streamlit.app/**
 
 <div align="center">
+
+| Live Diagnostic Studio & Telemetry (`https://neurovocal-ai.streamlit.app/`) |
+| :---: |
+| ![Studio Diagnostic](screenshots/studio_diagnostic.png) |
 
 | Clinical Diagnostic Workflow | Multi-Head Attention Salience |
 | :---: | :---: |
