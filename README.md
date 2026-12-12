@@ -221,6 +221,23 @@ python gan.py
 
 ---
 
+## 🌐 Cloud Deployment
+
+### Option A: Streamlit Community Cloud *(Recommended — Free 1 GB RAM)*
+Because NeuroVocal-AI loads TensorFlow (`models/best_parkinsons_model.pkl`) and Librosa DSP libraries, **Streamlit Community Cloud** is the ideal free host:
+1. Go to [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub.
+2. Click **New app** → select `akshaanxh/NeuroVocal-AI`, branch `main`, and main file `app.py` (you can also deploy `dashboard.py` as a second app).
+3. Click **Deploy** — [`packages.txt`](packages.txt) (`libsndfile1`, `ffmpeg`) and [`requirements.txt`](requirements.txt) are installed automatically.
+
+### Option B: Render (Docker Blueprint)
+Includes [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml) configured on port `8501` with `/_stcore/health`:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/akshaanxh/NeuroVocal-AI)
+
+*(Note: Render's 512 MB free tier may hit memory limits under TensorFlow inference; if so, use Streamlit Community Cloud above or upgrade the Render instance.)*
+
+---
+
 ## 📁 Repository Structure
 
 ```text
