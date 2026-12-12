@@ -430,6 +430,9 @@ def create_biomarker_chart(feature_map: dict):
 
 
 def main():
+    if "mic_key" not in st.session_state:
+        st.session_state.mic_key = 0
+
     sample_dir = Path("audio_samples")
     sample_files = sorted(sample_dir.glob("*.wav")) if sample_dir.exists() else []
 
@@ -483,7 +486,14 @@ def main():
             help="Recommended: sustained vowel ('aaah') for 5–10 seconds in a quiet room.",
         )
     with input_col2:
-        recorded_audio = st.audio_input("Or Record Sustained Vowel Live")
+        recorded_audio = st.audio_input(
+            "Or Record Sustained Vowel Live",
+            key=f"mic_recorder_{st.session_state.mic_key}",
+        )
+        if recorded_audio is not None:
+            if st.button("🗑️ Delete Recording & Retry", use_container_width=True):
+                st.session_state.mic_key += 1
+                st.rerun()
 
     audio_source = None
     source_name = None
