@@ -284,6 +284,11 @@ st.markdown(
         border-radius: 4px;
         padding: 0.85rem 1rem;
     }
+
+    div[data-testid="stMetricValue"] {
+        font-family: 'IBM Plex Mono', monospace !important;
+        font-size: 1.15rem !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
